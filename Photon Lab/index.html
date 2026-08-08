@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photon Lab: Light Science</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-viewport">
+        <canvas id="mainCanvas"></canvas>
+
+        <!-- Dynamic Floating Toolbar Panel -->
+        <div id="toolbar" class="floating-panel">
+            <button id="btn-tool-select" class="active">🔍 Transform</button>
+            <button id="btn-tool-wall">🧱 Opaque Wall</button>
+            <button id="btn-tool-mirror">🪞 Polished Mirror</button>
+            <button id="btn-tool-prism">💎 Glass Prism</button>
+            <button id="btn-tool-sensor">📡 Light Sensor</button>
+            <button id="btn-tool-polarizer">🏁 Polarizer Filter</button>
+            <button id="btn-tool-light">💡 Emitter Bulb</button>
+        </div>
+
+        <!-- Sidebar Panel Options -->
+        <div id="sidebar" class="floating-panel">
+            <h2>Photon Lab: Light Science</h2>
+            <div class="setting-card">
+                <div class="setting-label"><span>Ray Count</span><span id="lbl-cfg-rays">1200</span></div>
+                <input type="range" id="input-cfg-rays" min="100" max="3000" step="100" value="1200">
+            </div>
+            <div class="setting-card">
+                <div class="setting-label"><span>Bounce Limit</span><span id="lbl-cfg-bounces">12</span></div>
+                <input type="range" id="input-cfg-bounces" min="1" max="30" step="1" value="12">
+            </div>
+
+            <button id="btn-toggle-graph" style="width: 100%; justify-content: center; background: rgba(0, 240, 255, 0.1); border-color: rgba(0, 240, 255, 0.3); color: #00f0ff;">📊 Toggle Brightness Graph</button>
+
+            <!-- Tool Specific Selection Dropdown -->
+            <div id="tool-options-card" class="setting-card" style="display: none; border: 1px solid var(--accent-color);">
+                <div class="setting-label"><span id="lbl-variant-title">Subtype Choice</span></div>
+                <select id="select-tool-variant"></select>
+            </div>
+
+            <!-- Node Parameter Context Inspector -->
+            <div id="inspector-group" class="panel-divider" style="display: none;">
+                <div style="font-size: 0.75rem; font-weight: 600; color: var(--accent-color);">Selected Object Properties</div>
+                <div class="setting-card" id="card-light-aperture" style="display: none;">
+                    <div class="setting-label"><span>Beam Spread</span><span id="lbl-node-aperture">360°</span></div>
+                    <input type="range" id="input-node-aperture" min="1" max="360" step="1" value="360">
+                </div>
+                <div class="setting-card" id="card-light-intensity" style="display: none;">
+                    <div class="setting-label"><span>Bulb Power</span><span id="lbl-node-fluxscale">100%</span></div>
+                    <input type="range" id="input-node-fluxscale" min="0" max="200" step="5" value="100">
+                </div>
+                <button id="btn-node-delete" class="danger-action">🗑️ Vaporize Shape</button>
+            </div>
+
+            <div class="panel-divider" style="display: flex; gap: 6px; flex-direction: row;">
+                <button id="btn-system-save" style="flex:1;">💾 Export JSON</button>
+                <button id="btn-system-load" style="flex:1;">📂 Import JSON</button>
+            </div>
+            <div class="panel-divider">
+                <button id="btn-system-clear" class="danger-action">Purge Lab Workspace</button>
+            </div>
+        </div>
+
+        <div id="graph-panel" class="floating-panel" style="display: none;">
+            <div class="setting-label" style="margin-bottom: 8px;"><span>Scrolling Lux Metrics</span></div>
+            <canvas id="graphCanvas" width="280" height="110"></canvas>
+        </div>
+
+        <div id="hud-manual" class="floating-panel">
+            <strong>Photon Lab Engine v2.0:</strong><br>
+            • Right-click and drag canvas to pan, scroll mouse wheel to zoom.<br>
+            • Select an object and drag the **center handles** to form curved bends.<br>
+            • Double-click handle endpoints to snap elements straight.<br>
+            • Emitters display standard balanced bright white beams.
+        </div>
+    </div>
+    
+    <input type="file" id="file-system-uploader" accept=".json" style="display: none;">
+    <script src="physics.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
