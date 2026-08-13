@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photon Lab: Light Science</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-viewport">
+        <!-- Main Simulation Viewport View -->
+        <canvas id="mainCanvas"></canvas>
+
+        <!-- Dynamic Floating Toolbar Panel -->
+        <div id="toolbar" class="floating-panel">
+            <button id="btn-tool-select" class="active">🔍 Transform</button>
+            <button id="btn-tool-wall">🧱 Opaque Wall</button>
+            <button id="btn-tool-mirror">🪞 Polished Mirror</button>
+            <button id="btn-tool-prism">💎 Glass Prism</button>
+            <button id="btn-tool-sensor">📡 Light Sensor</button>
+            <button id="btn-tool-polarizer">🏁 Polarizer Filter</button>
+            <button id="btn-tool-light">💡 Emitter Bulb</button>
+        </div>
+
+        <!-- Sidebar Panel Options -->
+        <div id="sidebar" class="floating-panel">
+            <h2>Photon Lab: Light Science</h2>
+            <div class="setting-card">
+                <div class="setting-label"><span>Ray Count</span><span id="lbl-cfg-rays">1600</span></div>
+                <input type="range" id="input-cfg-rays" min="100" max="3000" step="100" value="1600">
+            </div>
+            <div class="setting-card">
+                <div class="setting-label"><span>Bounce Limit</span><span id="lbl-cfg-bounces">15</span></div>
+                <input type="range" id="input-cfg-bounces" min="1" max="30" step="1" value="15">
+            </div>
+            <div class="setting-card">
+                <div class="setting-label"><span>Performance Mode</span></div>
+                <select id="select-fps-mode" style="width: 100%; padding: 6px; margin-top: 8px; background: rgba(100,200,255,0.1); border: 1px solid #00f0ff; border-radius: 4px; color: #e2e8f0; font-family: monospace;">
+                    <option value="70">⚡ 70 FPS (Smooth)</option>
+                    <option value="30">🐢 30 FPS (Battery Saver)</option>
+                </select>
+            </div>
+            <div class="setting-card">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="checkbox" id="toggle-ai-popups" checked style="width: 18px; height: 18px; cursor: pointer;">
+                    <label for="toggle-ai-popups" style="cursor: pointer; flex: 1;">🤖 AI Tips & Hints</label>
+                </div>
+            </div>
+
+            <!-- Tool Specific Selection Dropdown -->
+            <div id="tool-options-card" class="setting-card" style="display: none; border: 1px solid var(--accent-color);">
+                <div class="setting-label"><span id="lbl-variant-title">Subtype Choice</span></div>
+                <select id="select-tool-variant"></select>
+            </div>
+
+            <!-- Node Parameter Context Inspector -->
+            <div id="inspector-group" class="panel-divider" style="display: none;">
+                <div style="font-size: 0.75rem; font-weight: 600; color: var(--accent-color);">Selected Object Properties</div>
+                <div class="setting-card" id="card-light-aperture" style="display: none;">
+                    <div class="setting-label"><span>Beam Spread</span><span id="lbl-node-aperture">360°</span></div>
+                    <input type="range" id="input-node-aperture" min="1" max="360" step="1" value="360">
+                </div>
+                <div class="setting-card" id="card-light-intensity" style="display: none;">
+                    <div class="setting-label"><span>Bulb Power</span><span id="lbl-node-fluxscale">100%</span></div>
+                    <input type="range" id="input-node-fluxscale" min="0" max="200" step="5" value="100">
+                </div>
+                <button id="btn-node-delete" class="danger-action">🗑️ Vaporize Shape</button>
+            </div>
+
+            <div class="panel-divider" style="display: flex; gap: 6px; flex-direction: row;">
+                <button id="btn-system-save" style="flex:1;">💾 Export JSON</button>
+                <button id="btn-system-load" style="flex:1;">📂 Import JSON</button>
+            </div>
+            <div class="panel-divider">
+                <button id="btn-system-clear" class="danger-action">Purge Lab Workspace</button>
+            </div>
+            
+            <button id="btn-toggle-ai" style="width: 100%; margin-top: 10px; justify-content: center; background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2)); border-color: #a855f7; color: #c084fc;">✨ Toggle AI Assistant</button>
+
+            <!-- Mini Credits Toggle Feature Layer -->
+            <div class="panel-divider" style="margin-top: 10px;">
+                <button id="btn-toggle-credits" style="width: 100%; font-size: 0.7rem; padding: 4px; border-color: rgba(255,255,255,0.05); color: var(--text-muted);">ℹ️ View Credits</button>
+                <div id="credits-scroll-card" class="setting-card" style="display: none; margin-top: 6px; max-height: 95px; overflow-y: auto; font-size: 0.72rem; line-height: 1.3; color: var(--text-muted); border: 1px dashed rgba(255,255,255,0.1);">
+                    <b style="color: #fff; display: block; margin-bottom: 2px;">🎓 Project Credits (v3.2)</b>
+                    • <b>Me (Teo Lu Kai)</b>: I designed the full layout, made the 1-7 hotkeys, and fix the rendering loops so it don't lag no more.<br>
+                    • <b>Ms Tang (My Science Teacher)</b>: Chief advisor who give me all the physics guidelines and help verify the optics rules.<br>
+                    • <b>AI Collaborator</b>: My code buddy who help write the crazy vector math loops and the serverless chat sidebar core.
+                </div>
+            </div>
+        </div>
+
+        <!-- Google AI Page Style Workspace Copilot Sidebar -->
+        <div id="ai-sidebar" class="ai-panel">
+            <div class="ai-header">
+                <div class="ai-brand-group">
+                    <span class="ai-sparkle">✨</span>
+                    <div>
+                        <div class="ai-title">Workspace Copilot</div>
+                        <div class="ai-subtitle">Real-time Optic Analytics</div>
+                    </div>
+                </div>
+                <div class="ai-controls">
+                    <div class="ai-mode-pill">
+                        <button id="btn-ai-mode-quick" class="active">Quick</button>
+                        <button id="btn-ai-mode-pro">Pro</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ai-chat-output" class="ai-output-area">
+                <div class="ai-system-greet">
+                    👋 Hey there! Welcome to Photon Lab! I am your real-time intelligence assistant model. I am watching your layout canvas closely and can explain path deflections, resolve focal calculations, or help optimize your sensor networks. What complex setup are we launching today?
+                </div>
+            </div>
+
+            <div class="ai-input-container">
+                <textarea id="ai-query-input" placeholder="Ask anything about this setup... (Press 1-7 for tools, Enter to stream)"></textarea>
+                <div class="ai-footer-actions">
+                    <span class="ai-disclaimer">Scientific Engine v3.2</span>
+                    <button id="btn-ai-submit">➔</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <input type="file" id="file-system-uploader" accept=".json" style="display: none;">
+    <script src="physics.js"></script>
+    <script src="ai-engine.js"></script>
+    <script src="enhancements.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
